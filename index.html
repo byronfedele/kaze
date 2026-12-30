@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Kaze 風 — Japanese Music Video Lyrics</title>
+  <meta name="description"
+    content="Zero-build, local-first web app for learning Japanese through YouTube music videos with synchronized LRCLIB lyrics, furigana, and two-tier dictionary lookup.">
+  <link rel="icon" type="image/svg+xml"
+    href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23c84b31'/%3E%3Ctext x='50%25' y='54%25' dominant-baseline='middle' text-anchor='middle' font-family='sans-serif' font-size='36' fill='%23fffdf9'%3E%E9%A2%A8%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="styles.css">
+</head>
+
+<body>
+  <a href="#main-content" class="skip-link visually-hidden">Skip to main content</a>
+
+  <div class="app-shell">
+    <header class="app-header">
+      <a href="./" class="brand" aria-label="Kaze home">
+        <span class="brand-mark" aria-hidden="true">風</span>
+        <div class="brand-text">
+          <h1 class="brand-title">Kaze</h1>
+
+        </div>
+      </a>
+
+
+      <form id="url-form" class="url-form" novalidate aria-label="Load YouTube music video">
+        <div class="url-input-group">
+          <label for="youtube-url-input" class="visually-hidden">YouTube music video URL</label>
+          <input type="text" id="youtube-url-input" name="youtubeUrl" class="url-input" inputmode="url"
+            autocomplete="off" autocorrect="off" autocapitalize="none" spellcheck="false" enterkeyhint="go"
+            placeholder="Paste a YouTube link" aria-describedby="url-error">
+          <button type="submit" id="load-btn" class="btn btn-primary">Load</button>
+        </div>
+        <p id="url-error" class="url-error" role="alert" aria-live="polite" hidden></p>
+      </form>
+    </header>
+
+    <div id="file-protocol-banner" class="protocol-banner" role="alert" hidden>
+      <strong>Local server required:</strong> YouTube blocks embeds opened directly via <code>file://</code> (Error
+      153). Run <code>./start.sh</code> (macOS/Linux) or <code>start.bat</code> (Windows) and open
+      <code>http://localhost:8000</code>.
+    </div>
+
+    <main id="main-content" class="workspace" tabindex="-1">
+      <section class="player-pane" aria-label="Video player and sync controls">
+        <div class="player-frame">
+          <div id="player-mount"></div>
+          <div id="player-empty" class="player-empty">
+            <div class="empty-kanji" aria-hidden="true">風</div>
+            <p class="empty-heading">Paste a YouTube link above</p>
+            <p class="empty-sub">Works with YouTube and YouTube Music links. Synced lyrics load automatically.</p>
+            <button type="button" id="demo-playlist-btn" class="btn btn-demo-random"
+              title="Random track from demo playlist" aria-label="Random track from demo playlist">
+              <svg width="16" height="16" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.5"
+                aria-hidden="true">
+                <rect x="2" y="2" width="14" height="14" rx="3" />
+                <circle cx="5.75" cy="5.75" r="1.15" fill="currentColor" stroke="none" />
+                <circle cx="12.25" cy="5.75" r="1.15" fill="currentColor" stroke="none" />
+                <circle cx="9" cy="9" r="1.15" fill="currentColor" stroke="none" />
+                <circle cx="5.75" cy="12.25" r="1.15" fill="currentColor" stroke="none" />
+                <circle cx="12.25" cy="12.25" r="1.15" fill="currentColor" stroke="none" />
+              </svg>
+              <span>Try a random song</span>
+            </button>
+            <div class="player-loading-state" aria-live="polite">
+              <span class="player-spinner" aria-hidden="true"></span>
+              <span>Picking a random song…</span>
+            </div>
+          </div>
+        </div>
+
+        <p id="player-error" class="inline-error" role="alert" aria-live="polite" hidden></p>
+
+        <section id="recentTracks" class="recent-tracks-card" aria-label="Recent tracks" hidden>
+          <div class="recent-tracks-header">
+            <h2 class="recent-tracks-heading">Recent tracks</h2>
+            <button type="button" id="recent-tracks-clear-btn" class="recent-tracks-clear">Clear</button>
+          </div>
+          <ul id="recent-tracks-list" class="recent-tracks-list"></ul>
+        </section>
+
+        <details id="credits-footer" class="credits-footer" open>
+          <summary class="credits-summary">
+            <span class="credits-caret" aria-hidden="true"></span>
+            <span>Credits &amp; Support</span>
+          </summary>
+          <div class="credits-body">
+            <p class="credits-line">
+              Powered by
+              <a href="https://lrclib.net" target="_blank" rel="noopener noreferrer">LRCLIB</a>,
+              <a href="https://www.edrdg.org/jmdict/j_jmdict.html" target="_blank" rel="noopener noreferrer">JMdict /
+                EDRDG</a>,
+              <a href="https://github.com/takuyaa/kuromoji.js" target="_blank"
+                rel="noopener noreferrer">kuromoji.js</a>, and
+              <a href="https://jisho.org" target="_blank" rel="noopener noreferrer">Jisho.org</a>
+              — please consider supporting them first.
+            </p>
+            <p class="credits-line">
+              Built by バイロン ·
+              <a href="https://github.com/byronfedele/kaze" target="_blank" rel="noopener noreferrer">GitHub ↗</a>
+              ·
+              <a href="https://ko-fi.com/kofisupporter49538" target="_blank" rel="noopener noreferrer">Support Kaze
+                (Ko-fi) ↗</a>
+            </p>
+          </div>
+        </details>
+      </section>
+
+      <section class="lyrics-pane" aria-label="Lyrics">
+        <div class="lyrics-header">
+          <div class="lyrics-header-main">
+            <h2 class="lyrics-heading">Lyrics</h2>
+            <span id="lyrics-mode-badge" class="mode-badge" data-mode="none">Waiting</span>
+            <span id="parser-status-badge" class="mode-badge parser-badge" data-parser="idle" hidden>Parser</span>
+          </div>
+
+          <div class="lyrics-header-controls">
+            <label class="switch-control" for="furigana-toggle" title="Toggle hiragana readings above kanji">
+              <input type="checkbox" id="furigana-toggle" class="switch-input" role="switch" checked>
+              <span class="switch-track" aria-hidden="true"></span>
+              <span class="switch-label">Furigana</span>
+            </label>
+
+            <label class="switch-control" for="replay-toggle"
+              title="Replay from the start of the active line when resuming playback">
+              <input type="checkbox" id="replay-toggle" class="switch-input" role="switch">
+              <span class="switch-track" aria-hidden="true"></span>
+              <span class="switch-label">Replay line</span>
+            </label>
+
+            <label for="candidate-select" class="visually-hidden">Select LRCLIB match</label>
+            <select id="candidate-select" class="candidate-select" hidden></select>
+
+            <button type="button" id="search-lrclib-btn" class="btn btn-secondary btn-header-compact">Find
+              lyrics</button>
+
+            <button type="button" id="follow-btn" class="btn btn-follow" hidden>Follow playback</button>
+          </div>
+        </div>
+
+        <div class="lyrics-timing-bar">
+          <div class="offset-control" role="group" aria-label="Lyric timing">
+            <span class="control-label" id="offset-label">Lyric timing</span>
+            <div class="offset-buttons" aria-labelledby="offset-label">
+              <button type="button" id="offset-plus-btn" class="btn btn-icon-text"
+                title="Show lyrics 0.5 seconds earlier" aria-label="Show lyrics 0.5 seconds earlier">Earlier</button>
+              <div class="offset-reset-wrap" data-nonzero="false">
+                <button type="button" id="offset-reset-btn" class="btn btn-offset-value tabular"
+                  title="Reset timing to 0.0s" aria-label="Lyric timing 0.0s, click to reset to 0.0s">0.0s</button>
+                <span class="offset-reset-label" aria-hidden="true">Reset</span>
+              </div>
+              <button type="button" id="offset-minus-btn" class="btn btn-icon-text" title="Delay lyrics by 0.5 seconds"
+                aria-label="Delay lyrics by 0.5 seconds">Later</button>
+            </div>
+          </div>
+        </div>
+
+        <p id="lyrics-status" class="lyrics-status" role="status" aria-live="polite" hidden></p>
+
+        <div id="lyrics-scroll" class="lyrics-scroll">
+          <div id="lyrics-empty" class="lyrics-empty">
+            <p class="lyrics-empty-title">Lyrics appear here</p>
+            <p class="lyrics-empty-body">
+              Once a song loads, synced lyrics will appear here automatically. You can also upload a lyrics file or
+              paste your own text anytime.
+            </p>
+            <div class="lyrics-empty-actions">
+              <input type="file" id="lrc-file-input" class="visually-hidden" accept=".lrc,text/plain">
+              <button type="button" id="empty-upload-btn" class="btn btn-secondary">Upload lyrics</button>
+              <button type="button" id="empty-paste-btn" class="btn btn-secondary">Paste plain text</button>
+            </div>
+          </div>
+
+          <div id="lyrics-suggestions" class="lyrics-suggestions" hidden>
+            <div class="lyrics-suggestions-header">
+              <p class="lyrics-suggestions-title">Possible LRCLIB matches</p>
+              <button type="button" id="suggestions-search-btn" class="btn btn-secondary">Search manually</button>
+            </div>
+            <ul id="lyrics-suggestions-list" class="search-results search-results-inline"></ul>
+          </div>
+
+          <ol id="lyrics-list" class="lyrics-list" lang="ja" hidden></ol>
+        </div>
+
+        <footer class="lyrics-footer">
+          <span id="lyrics-footer-meta" class="lyrics-footer-meta">Click a timestamp to seek · Hover or click any word
+            for lookup</span>
+          <div class="lyrics-source-control">
+            <button type="button" id="lyrics-source-btn" class="lyrics-source-trigger" aria-haspopup="menu"
+              aria-expanded="false" aria-controls="lyrics-source-menu">Swap / Upload lyrics</button>
+            <div id="lyrics-source-menu" class="lyrics-source-menu" role="menu" aria-label="Lyric source options"
+              hidden>
+              <button type="button" id="footer-upload-btn" class="lyrics-source-menu-item" role="menuitem">Upload
+                .lrc</button>
+              <button type="button" id="footer-paste-btn" class="lyrics-source-menu-item" role="menuitem">Paste plain
+                text</button>
+            </div>
+          </div>
+        </footer>
+      </section>
+    </main>
+  </div>
+
+  <!-- Tier 1: Inline token lookup popover -->
+  <div id="token-popover" class="token-popover" role="dialog" aria-labelledby="popover-surface" hidden>
+    <div class="popover-header">
+      <div class="popover-word-group">
+        <span id="popover-surface" class="popover-surface" lang="ja"></span>
+        <span id="popover-base" class="popover-base" lang="ja" hidden></span>
+      </div>
+      <button type="button" id="popover-close-btn" class="btn btn-ghost popover-close"
+        aria-label="Dismiss word details">✕</button>
+    </div>
+
+    <div class="popover-meta">
+      <span id="popover-reading" class="popover-reading" lang="ja"></span>
+      <span id="popover-pos" class="popover-pos"></span>
+    </div>
+
+    <p id="popover-definition" class="popover-definition" role="status" aria-live="polite"></p>
+
+    <div class="popover-actions">
+      <a id="popover-jisho-link" class="popover-jisho-link" href="https://jisho.org/" target="_blank"
+        rel="noopener noreferrer">jisho.org <span aria-hidden="true">↗</span></a>
+    </div>
+  </div>
+
+  <!-- Plain-text paste fallback modal -->
+  <dialog id="paste-dialog" class="modal-dialog" closedby="any" aria-labelledby="paste-dialog-title">
+    <form id="paste-form" class="dialog-inner" method="dialog">
+      <div class="dialog-header">
+        <h1 id="paste-dialog-title" class="dialog-title">Paste Lyrics</h1>
+        <button type="button" id="paste-close-btn" class="btn btn-ghost dialog-close"
+          aria-label="Close dialog">✕</button>
+      </div>
+      <p class="dialog-desc">
+        Paste Japanese (or mixed) lyrics below. By default they open in <strong>static reading mode</strong>
+        (unsynchronized).
+      </p>
+      <div class="dialog-field">
+        <label for="paste-textarea" class="field-label">Lyrics text</label>
+        <textarea id="paste-textarea" name="lyricsText" class="dialog-textarea" rows="10" lang="ja"
+          placeholder="ここに歌詞を貼り付けてください…" autofocus></textarea>
+      </div>
+      <label class="checkbox-row" for="paste-parse-lrc">
+        <input type="checkbox" id="paste-parse-lrc" name="parseLrc">
+        <span>Parse <code>[mm:ss.xx]</code> timestamps if present</span>
+      </label>
+      <p id="paste-error" class="inline-error" role="alert" hidden></p>
+      <div class="dialog-actions">
+        <button type="button" id="paste-cancel-btn" class="btn btn-secondary">Cancel</button>
+        <button type="submit" id="paste-apply-btn" class="btn btn-primary">Display lyrics</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- Manual LRCLIB search modal -->
+  <dialog id="search-dialog" class="modal-dialog" closedby="any" aria-labelledby="search-dialog-title">
+    <div class="dialog-inner">
+      <div class="dialog-header">
+        <h1 id="search-dialog-title" class="dialog-title">Search LRCLIB</h1>
+        <button type="button" id="search-close-btn" class="btn btn-ghost dialog-close"
+          aria-label="Close dialog">✕</button>
+      </div>
+      <p class="dialog-desc">
+        Adjust the query if the YouTube title is in English or romaji while LRCLIB lists the Japanese title (or vice
+        versa).
+      </p>
+      <search>
+        <form id="manual-search-form" class="search-form">
+          <div class="dialog-field">
+            <label for="manual-query-input" class="field-label">Search query</label>
+            <div class="url-input-group">
+              <input type="search" id="manual-query-input" name="query" class="url-input" placeholder="e.g. 米津玄師 Lemon"
+                autofocus>
+              <button type="submit" id="manual-search-submit" class="btn btn-primary">Search</button>
+            </div>
+          </div>
+        </form>
+      </search>
+      <p id="manual-search-status" class="lyrics-status" role="status" aria-live="polite" hidden></p>
+      <ul id="manual-search-results" class="search-results"></ul>
+      <div class="dialog-actions">
+        <button type="button" id="search-done-btn" class="btn btn-secondary">Close</button>
+      </div>
+    </div>
+  </dialog>
+
+  <script src="app.js" defer></script>
+</body>
+
+</html>
